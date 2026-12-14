@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Моя Поэзия</title>
+  <meta name="description" content="Личная библиотека стихов и цитат">
+  <meta name="theme-color" content="#0a0f1a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Моя Поэзия">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Bad+Script&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;
+      --bg:#0a0f1a;--paper:#0f1524;--card:#151d31;--ink:#ece6da;--ink-2:#bfc5d3;--muted:#7d88a0;--line:#1f2a42;
+      --btn:#d4b27a;--btn-ink:#0a0f1a;--accent:#d4b27a;--heart:#e8836f;
+      --ed-bg:#0c1220;--ed-field:#131b2e;--ed-line:#243150;--ed-ink:#ece6da;--ed-muted:#8590a8;--ed-btn:#d4b27a;--ed-btn-a:#e0c290;--ed-on:#d4b27a;--ed-focus:#d4b27a;
+      --serif:'PT Serif',Georgia,'Times New Roman',serif;--display:'Cormorant Garamond','PT Serif',Georgia,serif;--poem:var(--serif);
+      --tab-h:64px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+    :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0f1a;--paper:#0f1524;--card:#151d31;--ink:#ece6da;--ink-2:#bfc5d3;--muted:#7d88a0;--line:#1f2a42;--btn:#d4b27a;--btn-ink:#0a0f1a;--accent:#d4b27a;--heart:#e8836f;--ed-bg:#0c1220;--ed-field:#131b2e;--ed-line:#243150;--ed-ink:#ece6da;--ed-muted:#7d88a0;--ed-btn:#d4b27a;--ed-btn-a:#e0c290;--ed-on:#d4b27a;--ed-focus:#d4b27a}
+    :root[data-theme="dark"] .tab.on,:root[data-theme="dark"] .sec button{color:var(--accent)}
+    :root[data-theme="dark"] .qrail b.on,:root[data-theme="dark"] .qrail.bar i{background:var(--accent)}
+    :root[data-theme="dark"] .btn-ed{color:#0a0f1a}
+    :root[data-theme="dark"] .fab,:root[data-theme="dark"] .reader-fab{box-shadow:0 8px 24px rgba(0,0,0,.55)}
+    :root[data-poem-font="hand"]{--poem:'Bad Script','PT Serif',cursive}
+
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{background:var(--bg)}
+    body{color:var(--ink);font-family:var(--serif);min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+    body.locked{overflow:hidden}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{cursor:pointer;background:none;border:none}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .hidden{display:none!important}
+    .ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+    /* ---------- Каркас ---------- */
+    .app{max-width:600px;margin:0 auto;padding:var(--safe-t) 0 calc(var(--tab-h) + var(--safe-b) + 90px)}
+    .view{display:none}.view.active{display:block}
+    .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 14px 10px 20px;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .hd h1{font-weight:400;font-size:22px;letter-spacing:.2px}
+    .hd h1.big{font-family:var(--display);font-size:36px;font-weight:500;line-height:1}
+    .hd-actions{display:flex;gap:2px}
+    .icon-btn{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);transition:background .15s}
+    .icon-btn:active{background:var(--line)}
+
+    /* ---------- Главная ---------- */
+    .quote-card{--qh:172px;height:var(--qh);touch-action:none;transition:height .35s ease;position:relative;margin:4px 20px 28px;border-radius:16px;overflow:hidden;background:var(--card);cursor:pointer;isolation:isolate;user-select:none;-webkit-user-select:none}
+    .art,.qart{position:absolute;inset:0;background:var(--card) right center/cover no-repeat;z-index:-2}
+    .qslide:after,.random-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--card) 40%,color-mix(in srgb,var(--card) 72%,transparent) 66%,transparent 94%)}
+    :root[data-theme="dark"] .art,:root[data-theme="dark"] .qart{filter:brightness(.82)}
+    .quote-text{font-family:var(--poem);font-style:italic;font-size:17px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere;white-space:pre-line}
+    :root[data-poem-font="hand"] .quote-text{font-style:normal;font-size:18px}
+    .qvp{position:absolute;inset:0;overflow:hidden}
+    .qtrack{display:flex;flex-direction:column;will-change:transform}
+    .qslide{position:relative;isolation:isolate;flex:0 0 var(--qh);height:var(--qh);display:flex;align-items:center;padding:22px 40px 22px 20px;overflow:hidden}
+    .qwrap{width:66%;min-width:0}
+    .qslide.long{align-items:flex-start}
+    .qslide.long .qwrap{max-height:100%;overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 78%,transparent);mask:linear-gradient(180deg,#000 78%,transparent)}
+    .qhint{display:block;margin-top:10px;font-size:12px;color:var(--muted);font-style:normal}
+    .qrail{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:2;pointer-events:none}
+    .qrail b{display:block;width:3px;height:8px;border-radius:3px;background:color-mix(in srgb,var(--ink) 24%,transparent);transition:height .5s ease,background .5s ease}
+    .qrail b.on{height:22px;background:var(--ink)}
+    .qrail.bar{gap:0;width:3px;height:96px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+    .qrail.bar i{position:absolute;left:0;width:3px;border-radius:3px;background:var(--ink);transition:top .9s cubic-bezier(.65,0,.35,1)}
+
+    .sec{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px 6px}
+    .sec h2{font-weight:400;font-size:19px}
+    .sec h2.small{font-size:16px;font-weight:700}
+    .sec button{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:2px}
+    .nav-list{margin:0 20px 30px}
+    .nav-row{width:100%;display:flex;align-items:center;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);text-align:left}
+    .nav-row>div{flex:1;min-width:0}
+    .nav-row b{display:block;font-weight:400;font-size:16px}
+    .nav-row small{font-size:12px;color:var(--muted)}
+    .nav-row .chev{width:16px;height:16px;color:var(--muted)}
+
+    .random-card{position:relative;margin:0 20px;border-radius:14px;overflow:hidden;background:var(--card);isolation:isolate;cursor:pointer;min-height:128px}
+    .random-card .art{background-position:right 62%}
+    .random-body{padding:18px 18px 18px;width:64%}
+    .random-body h3{font-weight:400;font-size:17px;margin-bottom:6px;overflow-wrap:anywhere}
+    .random-body p{font-family:var(--poem);font-size:14px;line-height:1.5;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+    .random-again{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--paper) 88%,transparent);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+    .random-again .ic{width:18px;height:18px}
+
+    /* ---------- Списки ---------- */
+    .poem-list{padding:0 20px}
+    .poem-row{display:flex;gap:10px;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+    .poem-row .txt{flex:1;min-width:0}
+    .poem-row h3{font-weight:400;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+    .poem-row .meta{font-size:12px;color:var(--muted);margin:4px 0 6px}
+    .poem-row p{font-family:var(--poem);font-size:14.5px;line-height:1.5;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+    .heart{color:var(--muted)}
+    .poem-row .heart{margin:-8px -10px 0 0}
+    .heart.on{color:var(--heart)}.heart.on .ic{fill:currentColor}
+    mark{background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+    .empty{margin:24px 20px;padding:28px 20px;text-align:center;color:var(--muted);line-height:1.7;border:1px dashed var(--line);border-radius:14px}
+    .empty .btn{margin-top:14px}
+
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 14px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:0 0 auto;padding:7px 14px;border-radius:20px;border:1px solid var(--line);font-size:13px;color:var(--ink-2);background:var(--paper)}
+    .chip.on{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+    .search-box{display:flex;align-items:center;gap:10px;margin:4px 20px 14px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+    .search-box:focus-within{border-color:var(--muted)}
+    .search-box .ic{color:var(--muted);width:19px;height:19px}
+    .search-box input{flex:1;min-width:0;border:none;background:none;outline:none;padding:14px 0;font-size:16px}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 20px 4px;min-height:30px}
+    .toolbar small{color:var(--muted);font-size:13px}
+    .select{border:none;background:none;font-size:13px;color:var(--ink-2);padding:6px 0;outline:none}
+    .seg{display:flex;margin:4px 20px 16px;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--paper)}
+    .seg button{flex:1;padding:9px;border-radius:9px;font-size:14px;color:var(--muted)}
+    .seg button.on{background:var(--card);color:var(--ink)}
+    .quote-item{padding:16px 0;border-bottom:1px solid var(--line)}
+    .quote-item p{font-family:var(--poem);font-style:italic;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .quote-item .acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
+    .quote-item .acts button{padding:4px 0}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn);color:var(--btn-ink);padding:13px 20px;border-radius:11px;font-size:15px}
+    .btn-line{border:1px solid var(--line);padding:12px 16px;border-radius:11px;font-size:14px}
+
+    .fab{position:fixed;right:max(18px,calc(50% - 282px));bottom:calc(var(--tab-h) + var(--safe-b) + 16px);width:56px;height:56px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(40,30,15,.25);z-index:25}
+    .fab .ic{width:26px;height:26px}
+
+    .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+    .tabbar-in{max-width:600px;margin:0 auto;display:flex;height:var(--tab-h)}
+    .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--muted)}
+    .tab.on{color:var(--ink)}
+    .tab.on .fill-on{fill:currentColor}
+
+    /* ---------- Полноэкранные окна ---------- */
+    .layer{position:fixed;inset:0;z-index:50;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;visibility:hidden;opacity:0;transform:translateY(18px);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s}
+    .layer.open{visibility:visible;opacity:1;transform:none;transition:opacity .25s ease,transform .25s ease}
+
+    #reader{background:var(--bg) radial-gradient(120% 80% at 50% 28%,var(--paper) 0%,var(--bg) 68%,color-mix(in srgb,var(--card) 85%,var(--bg)) 100%) fixed}
+    .reader-in{max-width:640px;margin:0 auto;min-height:100%;position:relative;overflow:hidden;padding:var(--safe-t) 0 calc(130px + var(--safe-b))}
+    .reader-hd{display:flex;justify-content:space-between;padding:10px 10px 0}
+    .reader-title{font-weight:400;font-size:clamp(28px,7.5vw,38px);line-height:1.15;padding:20px 28px 6px;overflow-wrap:anywhere}
+    .reader-meta{padding:0 28px;font-size:13px;color:var(--muted)}
+    .orn{display:block;width:64px;height:14px;margin:14px 28px 24px;stroke:var(--muted);fill:none;stroke-width:1}
+    .reader-body{font-family:var(--poem);font-size:19px;line-height:1.75;padding:0 28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative;z-index:2}
+    :root[data-poem-font="hand"] .reader-body{font-size:21px;line-height:1.65}
+    .reader-foot{padding:44px 28px 0;font-size:12px;color:var(--muted);position:relative;z-index:2}
+    .feather{position:absolute;right:-24px;bottom:20px;width:min(58vw,270px);opacity:.38;pointer-events:none;z-index:1;transform:scaleX(-1) rotate(-6deg)}
+    :root[data-theme="dark"] .feather{filter:invert(.85) sepia(.5) saturate(1.4);opacity:.16}
+    .reader-fab{position:fixed;right:max(20px,calc(50% - 300px));bottom:calc(24px + var(--safe-b));width:54px;height:54px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(40,30,15,.25);z-index:3}
+
+    #editor{background:var(--ed-bg);color:var(--ed-ink)}
+    .ed-in{max-width:640px;margin:0 auto;position:relative;padding-bottom:calc(36px + var(--safe-b))}
+    .ed-art{position:absolute;top:0;left:0;right:0;height:200px;background:#0c1220 url(shelf.jpg) center 45%/cover no-repeat}
+    .ed-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--ed-bg) 15%,transparent) 0%,color-mix(in srgb,var(--ed-bg) 60%,transparent) 55%,var(--ed-bg) 100%)}
+    .ed-top{position:relative;z-index:2;padding:calc(var(--safe-t) + 8px) 10px 0}
+    .ed-top .icon-btn{color:var(--ed-ink)}
+    .ed-top .icon-btn:active{background:rgba(255,255,255,.1)}
+    .ed-title{position:relative;z-index:2;font-weight:400;font-size:24px;padding:84px 22px 18px}
+    .field{position:relative;margin:0 22px}
+    .field input,.field textarea{display:block;width:100%;background:var(--ed-field);border:1px solid var(--ed-line);border-radius:10px;padding:14px;color:var(--ed-ink);outline:none;font-size:16px}
+    .field textarea{font-family:var(--poem);font-size:17px;line-height:1.6;min-height:250px;resize:vertical}
+    .field input::placeholder,.field textarea::placeholder{color:var(--ed-muted)}
+    .field input:focus,.field textarea:focus{border-color:var(--ed-focus)}
+    .counter{text-align:right;font-size:11px;color:var(--ed-muted);margin:6px 22px 12px;min-height:14px}
+    .ed-row{display:flex;align-items:center;gap:14px;margin:0 22px;padding:12px 0;border-bottom:1px solid var(--ed-line)}
+    .ed-row .ic{color:var(--ed-muted);width:20px;height:20px}
+    .ed-row label{flex:1;min-width:0;display:block;cursor:pointer}
+    .ed-row b{display:block;font-weight:400;font-size:15px}
+    .ed-row input:not([type=checkbox]){width:100%;background:none;border:none;outline:none;color:var(--ed-muted);font-size:13px;padding:3px 0 0;color-scheme:dark}
+    .ed-row input::placeholder{color:var(--ed-muted)}
+    .switch{position:relative;width:46px;height:26px;flex:0 0 auto}
+    .switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:1}
+    .switch span{position:absolute;inset:0;border-radius:20px;background:var(--ed-line);transition:background .2s}
+    .switch span:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#ece6da;transition:transform .2s}
+    .switch input:checked+span{background:var(--ed-on)}
+    .switch input:checked+span:after{transform:translateX(20px)}
+    .switch input:focus-visible+span{outline:2px solid var(--ed-focus);outline-offset:2px}
+    .ed-actions{margin:26px 22px 0;display:grid;gap:8px}
+    .btn-ed{background:var(--ed-btn);color:#0a0f1a;padding:15px;border-radius:10px;font-size:15px;width:100%}
+    .btn-ed:active{background:var(--ed-btn-a)}
+    .btn-del{color:#e48a7a;padding:12px;font-size:14px}
+
+    /* ---------- Нижние панели ---------- */
+    .backdrop{position:fixed;inset:0;background:rgba(20,15,8,.45);z-index:60;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+    .backdrop.open{opacity:1;visibility:visible;transition:opacity .2s}
+    .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:20px 20px 0 0;padding:10px 20px calc(22px + var(--safe-b));max-height:88vh;overflow-y:auto;transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+    .sheet.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+    .sheet:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 16px}
+    .sheet h2{font-weight:400;font-size:21px;margin-bottom:6px}
+    .sheet-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+    .sheet-label.first{margin-top:0}
+    .sheet-row{width:100%;display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+    .sheet-row .ic{color:var(--ink-2);width:20px;height:20px}
+    .sheet-row.danger,.sheet-row.danger .ic{color:var(--heart)}
+    .opt-group{display:flex;gap:8px}
+    .opt-group button{flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink-2)}
+    .opt-group button.on{border-color:var(--ink);color:var(--ink);background:var(--card)}
+    .caption{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px}
+    .sheet textarea{display:block;width:100%;min-height:150px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;font-family:var(--poem);font-size:17px;line-height:1.5;outline:none;resize:vertical}
+    .sheet textarea:focus{border-color:var(--muted)}
+    .btn-row{display:flex;gap:8px;margin-top:14px;align-items:center}
+
+    /* ---------- Заставка ---------- */
+    .splash{position:fixed;inset:0;z-index:90;background:#0a0f1a url(splash-night.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;transition:opacity .55s ease,visibility 0s .55s;
+      --sp-veil:246,240,228;--sp-ink:#121c33;--sp-ink2:#2c3854;--sp-orn:#8a6a32;--sp-btn:#121c33;--sp-btn-ink:#f3eee4}
+    .splash.gone{opacity:0;visibility:hidden}
+    .splash:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--sp-veil),.9) 0%,rgba(var(--sp-veil),.82) 30%,rgba(var(--sp-veil),.6) 46%,rgba(var(--sp-veil),0) 60%,rgba(10,15,26,0) 74%,rgba(10,15,26,.5) 100%)}
+    :root[data-theme="dark"] .splash{
+      --sp-veil:10,15,26;--sp-ink:#ece6da;--sp-ink2:#d3d8e2;--sp-orn:#d4b27a;--sp-btn:#d4b27a;--sp-btn-ink:#0a0f1a}
+    :root[data-theme="dark"] .splash:before{background:linear-gradient(180deg,rgba(10,15,26,.65) 0%,rgba(10,15,26,.68) 46%,rgba(10,15,26,0) 58%,rgba(10,15,26,0) 76%,rgba(10,15,26,.55) 100%)}
+    .splash-title{position:relative;margin-top:calc(var(--safe-t) + 11vh);text-align:center;color:var(--sp-ink);padding:0 20px;text-shadow:0 0 18px rgba(var(--sp-veil),.9)}
+    .splash-title h1{font-family:var(--display);font-weight:500;font-size:clamp(56px,16vw,84px);line-height:.92}
+    .splash-title svg{display:block;width:70px;height:14px;margin:16px auto 0;stroke:var(--sp-orn);fill:none;stroke-width:1.2}
+    .splash-title p{font-size:11px;font-weight:700;letter-spacing:3px;line-height:2;margin-top:14px;color:var(--sp-ink2)}
+    .splash-btn{position:absolute;left:24px;right:24px;bottom:calc(30px + var(--safe-b));max-width:420px;margin:0 auto;padding:15px;background:var(--sp-btn);color:var(--sp-btn-ink)}
+
+    .toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + var(--safe-b) + 88px);transform:translate(-50%,12px);background:var(--btn);color:var(--btn-ink);padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 40px);text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(min-width:640px){.qwrap{width:58%}.random-body{width:56%}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20h-5v-5h-6v5H4z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4z"/><path d="M20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></symbol>
+    <symbol id="i-books" viewBox="0 0 24 24"><path d="M4.5 4h3.5v16H4.5zM10 4h3.5v16H10z"/><path d="M15.6 5.3l3-.8 3.4 15-3 .8z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="18.5" r="1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v6h14v-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="1.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.2"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.1-5"/><path d="M19 4v4h-4"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 7H6.5A1.5 1.5 0 005 8.5V12h5zM10 12c0 3-1.5 5-4.5 5.5M19 7h-3.5A1.5 1.5 0 0014 8.5V12h5zM19 12c0 3-1.5 5-4.5 5.5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 19h14"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM4 8l2-3.5h12L20 8M10 12h4"/></symbol>
+    <symbol id="orn" viewBox="0 0 70 14"><path d="M2 7H26M44 7H68M35 2C30 7 30 7 35 12C40 7 40 7 35 2Z"/></symbol>
+  </defs></svg>
+
+  <!-- Заставка -->
+  <div id="splash" class="splash hidden">
+    <div class="splash-title">
+      <h1>Моя<br>Поэзия</h1>
+    </div>
+    <button class="btn splash-btn" onclick="closeSplash()">Начать →</button>
+  </div>
+
+  <div class="app">
+    <!-- Главная -->
+    <section id="view-home" class="view active" aria-label="Главная">
+      <header class="hd">
+        <h1>Моя Поэзия</h1>
+        <div class="hd-actions">
+          <button class="icon-btn" onclick="switchTab('search')" aria-label="Поиск"><svg class="ic"><use href="#i-search"/></svg></button>
+          <button class="icon-btn" onclick="openSheet('menuSheet')" aria-label="Меню и настройки"><svg class="ic"><use href="#i-menu"/></svg></button>
+        </div>
+      </header>
+      <div id="quoteCard" class="quote-card" role="button" tabindex="0" aria-label="Цитата">
+        <div class="qvp"><div id="quoteTrack" class="qtrack"></div></div>
+        <div id="quoteRail" class="qrail hidden" aria-hidden="true"></div>
+      </div>
+      <div class="sec"><h2>Мои стихи</h2><button onclick="openLibrary('newest')" aria-label="Все стихи"><span id="homeCount">0</span><svg class="ic" style="width:15px;height:15px"><use href="#i-chev"/></svg></button></div>
+      <div class="nav-list">
+        <button class="nav-row" onclick="switchTab('favorites')"><svg class="ic"><use href="#i-book"/></svg><div><b>Избранное</b><small id="favLabel"></small></div><svg class="ic chev"><use href="#i-chev"/></svg></button>
+        <button class="nav-row" onclick="openLibrary('updated')"><svg class="ic"><use href="#i-clock"/></svg><div><b>Недавние</b><small id="recentLabel"></small></div><svg class="ic chev"><use href="#i-chev"/></svg></button>
+        <button class="nav-row" onclick="openLibrary('newest')"><svg class="ic"><use href="#i-books"/></svg><div><b>Все стихи</b><small id="allLabel"></small></div><svg class="ic chev"><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="sec"><h2 class="small">Случайное стихотворение</h2></div>
+      <div id="randomSlot"></div>
+    </section>
+
+    <!-- Избранное -->
+    <section id="view-favorites" class="view" aria-label="Избранное">
+      <header class="hd"><h1 class="big">Избранное</h1><div class="hd-actions"><button class="icon-btn" onclick="openSheet('menuSheet')" aria-label="Меню и настройки"><svg class="ic"><use href="#i-menu"/></svg></button></div></header>
+      <div id="favList" class="poem-list"></div>
+    </section>
+
+    <!-- Поиск -->
+    <section id="view-search" class="view" aria-label="Поиск">
+      <header class="hd"><h1 class="big">Поиск</h1><div class="hd-actions"><button class="icon-btn" onclick="openSheet('menuSheet')" aria-label="Меню и настройки"><svg class="ic"><use href="#i-menu"/></svg></button></div></header>
+      <label class="search-box"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="searchInput" placeholder="Название, строка или категория…" aria-label="Поиск стихов" autocomplete="off"></label>
+      <div id="searchChips" class="chips"></div>
+      <div class="toolbar"><small id="searchMeta"></small></div>
+      <div id="searchList" class="poem-list"></div>
+    </section>
+
+    <!-- Библиотека -->
+    <section id="view-library" class="view" aria-label="Библиотека">
+      <header class="hd"><h1 class="big">Библиотека</h1><div class="hd-actions"><button class="icon-btn" onclick="openSheet('menuSheet')" aria-label="Меню и настройки"><svg class="ic"><use href="#i-menu"/></svg></button></div></header>
+      <div class="seg" role="tablist">
+        <button id="segPoems" class="on" role="tab" onclick="setLibMode('poems')">Стихи</button>
+        <button id="segQuotes" role="tab" onclick="setLibMode('quotes')">Цитаты</button>
+      </div>
+      <div id="libPoems">
+        <div id="libChips" class="chips"></div>
+        <div class="toolbar">
+          <small id="libCount"></small>
+          <select id="libSort" class="select" aria-label="Сортировка">
+            <option value="newest">Сначала новые</option>
+            <option value="oldest">Сначала старые</option>
+            <option value="updated">Недавно изменённые</option>
+            <option value="title">По названию А–Я</option>
+          </select>
+        </div>
+        <div id="libList" class="poem-list"></div>
+      </div>
+      <div id="libQuotes" class="hidden">
+        <div class="poem-list"><button class="btn-line" style="width:100%" onclick="openQuoteEditor()">+ Новая цитата</button></div>
+        <div id="quoteList" class="poem-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <button id="fab" class="fab" onclick="openEditor()" aria-label="Новое стихотворение"><svg class="ic"><use href="#i-plus"/></svg></button>
+
+  <nav class="tabbar" aria-label="Разделы">
+    <div class="tabbar-in" id="tabbar">
+      <button class="tab on" data-tab="home"><svg class="ic fill-on"><use href="#i-home"/></svg>Главная</button>
+      <button class="tab" data-tab="favorites"><svg class="ic fill-on"><use href="#i-heart"/></svg>Избранное</button>
+      <button class="tab" data-tab="search"><svg class="ic"><use href="#i-search"/></svg>Поиск</button>
+      <button class="tab" data-tab="library"><svg class="ic"><use href="#i-book"/></svg>Библиотека</button>
+    </div>
+  </nav>
+
+  <!-- Чтение -->
+  <div id="reader" class="layer" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-hidden="true">
+    <div class="reader-in">
+      <div class="reader-hd">
+        <button class="icon-btn" onclick="closeLayer('reader')" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+        <div class="hd-actions">
+          <button id="rFav" class="icon-btn heart" onclick="toggleCurrentFavorite()" aria-label="В избранное"><svg class="ic"><use href="#i-heart"/></svg></button>
+          <button class="icon-btn" onclick="openSheet('poemSheet')" aria-label="Ещё"><svg class="ic"><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <h2 id="rTitle" class="reader-title"></h2>
+      <div id="rMeta" class="reader-meta"></div>
+      <svg class="orn"><use href="#orn"/></svg>
+      <div id="rBody" class="reader-body"></div>
+      <div id="rFoot" class="reader-foot"></div>
+      <img class="feather" src="feather.png" alt="" aria-hidden="true">
+    </div>
+    <button id="rEdit" class="reader-fab" onclick="editCurrent()" aria-label="Изменить стихотворение"><svg class="ic"><use href="#i-pen"/></svg></button>
+  </div>
+
+  <!-- Редактор -->
+  <div id="editor" class="layer" role="dialog" aria-modal="true" aria-labelledby="edTitle" aria-hidden="true">
+    <div class="ed-in">
+      <div class="ed-art"></div>
+      <div class="ed-top"><button class="icon-btn" onclick="closeLayer('editor')" aria-label="Закрыть"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <h2 id="edTitle" class="ed-title">Новое стихотворение</h2>
+      <input type="hidden" id="poemId">
+      <div class="field"><input id="titleInput" type="text" maxlength="180" placeholder="Название" aria-label="Название"></div>
+      <div class="counter" id="titleCount">0/180</div>
+      <div class="field"><textarea id="bodyInput" placeholder="Текст стихотворения…" aria-label="Текст стихотворения"></textarea></div>
+      <div class="counter" id="bodyCount"></div>
+      <div class="ed-row"><svg class="ic"><use href="#i-cal"/></svg><label><b>Дата</b><input type="date" id="dateInput"></label></div>
+      <div class="ed-row"><svg class="ic"><use href="#i-tag"/></svg><label><b>Категория</b><input id="categoryInput" type="text" maxlength="60" list="categorySuggestions" placeholder="Выберите или впишите свою"></label></div>
+      <datalist id="categorySuggestions"></datalist>
+      <div class="ed-row" style="border:none"><svg class="ic"><use href="#i-mark"/></svg><label for="favInput"><b>Сделать избранным</b></label><span class="switch"><input type="checkbox" id="favInput" aria-label="Сделать избранным"><span></span></span></div>
+      <div class="ed-actions">
+        <button class="btn-ed" onclick="save()">Сохранить</button>
+        <button id="deleteBtn" class="btn-del hidden" onclick="removePoem()">Удалить стихотворение</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="backdrop" class="backdrop" onclick="closeLayer()"></div>
+
+  <!-- Меню -->
+  <div id="menuSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Меню" aria-hidden="true">
+    <h2>Настройки</h2>
+    <div class="sheet-label">Шрифт стихов</div>
+    <div class="opt-group" id="fontOpts"><button data-font-opt="book" style="font-family:'PT Serif',serif">Книжный</button><button data-font-opt="hand" style="font-family:'Bad Script',cursive">От руки</button></div>
+    <div class="sheet-label">Библиотека</div>
+    <button class="sheet-row" onclick="closeLayers(['menuSheet'], () => openLibrary(null, 'quotes'))"><svg class="ic"><use href="#i-quote"/></svg>Мои цитаты</button>
+    <button class="sheet-row" onclick="closeLayers(['menuSheet'], randomPoem)"><svg class="ic"><use href="#i-dice"/></svg>Случайный стих</button>
+    <div id="adminPanel">
+      <div class="sheet-label">Резервная копия</div>
+      <button class="sheet-row" onclick="exportBackup()"><svg class="ic"><use href="#i-download"/></svg>Сохранить резервную копию</button>
+      <button class="sheet-row" onclick="document.getElementById('backupFile').click()"><svg class="ic"><use href="#i-upload"/></svg>Восстановить из файла</button>
+      <button class="sheet-row" onclick="importLocal()"><svg class="ic"><use href="#i-box"/></svg>Перенести старые стихи</button>
+      <input class="hidden" type="file" id="backupFile" accept="application/json,.json" onchange="importBackup(event)">
+      <p id="backupInfo" class="caption"></p>
+    </div>
+    <p id="syncStatus" class="caption"></p>
+  </div>
+
+  <!-- Действия со стихом -->
+  <div id="poemSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Действия со стихотворением" aria-hidden="true">
+    <div class="sheet-label first">Размер текста</div>
+    <div class="opt-group"><button onclick="changeReaderSize(-1)" aria-label="Уменьшить текст">A−</button><button onclick="changeReaderSize(1)" aria-label="Увеличить текст" style="font-size:19px">A+</button></div>
+    <div style="height:8px"></div>
+    <button id="psEdit" class="sheet-row" onclick="closeLayers(['poemSheet'], editCurrent)"><svg class="ic"><use href="#i-pen"/></svg>Изменить</button>
+    <button class="sheet-row" onclick="closeLayers(['poemSheet'], shareCurrent)"><svg class="ic"><use href="#i-share"/></svg>Поделиться</button>
+    <button id="psDelete" class="sheet-row danger" onclick="deleteFromReader()"><svg class="ic"><use href="#i-trash"/></svg>Удалить</button>
+  </div>
+
+  <!-- Цитата -->
+  <div id="quoteSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="quoteSheetTitle" aria-hidden="true">
+    <h2 id="quoteSheetTitle">Новая цитата</h2>
+    <input type="hidden" id="quoteId">
+    <textarea id="quoteInput" maxlength="1200" placeholder="Запиши мысль, к которой захочется вернуться…" aria-label="Текст цитаты"></textarea>
+    <div class="btn-row">
+      <button id="deleteQuoteBtn" class="btn-line" style="color:var(--heart)" onclick="deleteQuote()">Удалить</button>
+      <button class="btn-line" style="margin-left:auto" onclick="closeLayer('quoteSheet')">Отмена</button>
+      <button class="btn" onclick="saveQuote()">Сохранить</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /*
+      Моя Поэзия — локальная версия.
+      Все стихи, цитаты и избранное хранятся в localStorage этого устройства.
+      Ключи хранения совместимы с предыдущими версиями приложения.
+    */
+    const $ = id => document.getElementById(id);
+    const escapeHtml = value => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+
+    const STORAGE = {
+      poems: 'moja-poeziya-poems-v1',
+      favorites: 'moja-poeziya-favorites-v1',
+      quotes: 'moja-poeziya-quotes-v1',
+      quoteFavorites: 'moja-poeziya-quote-favorites-v1',
+      admin: 'moja-poeziya-admin-v1',
+      theme: 'moja-poeziya-theme-v3',
+      poemFont: 'moja-poeziya-poem-font',
+      readerSize: 'moja-poeziya-reader-size',
+      lastBackup: 'moja-poeziya-last-backup'
+    };
+    // Иллюстрации без повторов: каждая цитата получает свою картинку,
+    // «Случайное стихотворение» — картинку, которой нет ни у одной цитаты.
+    const ARTS = Array.from({ length: 12 }, (_, i) => `art-${String(i + 1).padStart(2, '0')}.jpg`);
+    function artForQuote(i, n) {
+      const k = ARTS.length;
+      if (n <= k) return ARTS[i];               // все разные
+      let a = i % k;                            // цитат больше, чем картинок
+      if (i === n - 1 && a === 0) a = 1;        // последняя не совпадает с первой
+      return ARTS[a];
+    }
+    function artForPoem(id) {
+      let h = 0;
+      for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const used = new Set(quotes.map((_, i) => artForQuote(i, quotes.length)));
+      const free = ARTS.filter(a => !used.has(a));
+      const shown = quotes.length ? artForQuote(quoteIndex, quotes.length) : null;
+      const pool = free.length ? free : ARTS.filter(a => a !== shown);
+      return pool[h % pool.length];
+    }
+    const artStyle = file => `style="background-image:url('${file}')"`;
+    const DEFAULT_CATEGORIES = ['Любовь', 'Жизнь', 'Грусть', 'Вдохновение', 'Природа', 'Дружба'];
+
+    let poems = [], favorites = new Set(), quotes = [], quoteFavorites = new Set(), admin = true;
+    let currentId = null, randomId = null, quoteIndex = 0, quoteTimer = null;
+    let currentTab = 'home', libSort = 'newest', libCategory = '', libMode = 'poems', searchCategory = '';
+    let readerFontSize = Number(localStorage.getItem(STORAGE.readerSize)) || 0;
+    let editSnapshot = '', editInitialDate = '';
+    let toastTimer = null;
+
+    const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- Хранилище ---------- */
+    const readJSON = (key, fallback) => {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+      catch (_) { return fallback; }
+    };
+    const writeJSON = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (_) { alert('Не удалось сохранить: память устройства переполнена или недоступна. Сделай резервную копию.'); return false; }
+    };
+
+    function loadLocalData() {
+      const rawPoems = readJSON(STORAGE.poems, []);
+      poems = Array.isArray(rawPoems) ? rawPoems.map(p => ({
+        id: String(p.id ?? crypto.randomUUID()),
+        title: String(p.title ?? 'Без названия'),
+        body: String(p.body ?? ''),
+        category: String(p.category ?? ''),
+        date: String(p.date ?? ''),
+        createdAt: Number(p.createdAt) || Number(p.updatedAt) || 0,
+        updatedAt: Number(p.updatedAt) || 0
+      })).filter(p => p.body) : [];
+
+      const rawFav = readJSON(STORAGE.favorites, []);
+      favorites = new Set(Array.isArray(rawFav) ? rawFav.map(String) : []);
+
+      const rawQuotes = readJSON(STORAGE.quotes, []);
+      quotes = Array.isArray(rawQuotes) ? rawQuotes.map(q => ({
+        id: String(q.id ?? crypto.randomUUID()),
+        text: String(q.text ?? ''),
+        author: String(q.author ?? ''),
+        createdAt: Number(q.createdAt) || Date.now(),
+        updatedAt: Number(q.updatedAt) || Date.now()
+      })).filter(q => q.text.trim()) : [];
+
+      const rawQFav = readJSON(STORAGE.quoteFavorites, []);
+      quoteFavorites = new Set(Array.isArray(rawQFav) ? rawQFav.map(String) : []);
+
+      admin = localStorage.getItem(STORAGE.admin) !== 'false';
+    }
+    const savePoems = () => writeJSON(STORAGE.poems, poems);
+    const saveFavorites = () => writeJSON(STORAGE.favorites, [...favorites]);
+    const saveQuotes = () => writeJSON(STORAGE.quotes, quotes);
+    const saveQuoteFavorites = () => writeJSON(STORAGE.quoteFavorites, [...quoteFavorites]);
+
+    /* ---------- Мелочи ---------- */
+    function toast(message) {
+      const el = $('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    const status = message => { $('syncStatus').textContent = message; };
+
+    function plural(n, [one, few, many]) {
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return one;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+      return many;
+    }
+    const countPoems = n => `${n.toLocaleString('ru-RU')} ${plural(n, ['стихотворение', 'стихотворения', 'стихотворений'])}`;
+
+    function poemStats(body) {
+      const text = String(body || '');
+      const lines = text.split('\n').filter(l => l.trim()).length;
+      const words = (text.match(/[^\s—–-]+/g) || []).length;
+      return `${lines} ${plural(lines, ['строка', 'строки', 'строк'])} · ${words} ${plural(words, ['слово', 'слова', 'слов'])}`;
+    }
+
+    const categoryOf = p => String(p.category || '').trim();
+    const created = p => p.createdAt || p.updatedAt || 0;
+    const categories = () => [...new Set(poems.map(categoryOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+
+    function normalizeSearch(value) {
+      return String(value ?? '').toLocaleLowerCase()
+        .replace(/[ıİ]/g,'i').replace(/[ý]/g,'y').replace(/[ş]/g,'s')
+        .replace(/[ç]/g,'c').replace(/[ä]/g,'a').replace(/[ö]/g,'o')
+        .replace(/[ü]/g,'u').replace(/ё/g,'е').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g,'').trim();
+    }
+
+    function highlight(text, terms) {
+      const value = String(text ?? '');
+      if (!terms.length) return escapeHtml(value);
+      const pattern = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      return value.split(new RegExp('(' + pattern + ')', 'giu'))
+        .map((part, i) => i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)).join('');
+    }
+
+    function snippet(body, terms = []) {
+      const lines = String(body || '').split('\n').filter(l => l.trim());
+      if (terms.length) {
+        const norm = terms.map(normalizeSearch);
+        const idx = lines.findIndex(l => norm.some(t => normalizeSearch(l).includes(t)));
+        if (idx > 1) return '…\n' + lines.slice(idx, idx + 2).join('\n');
+      }
+      return lines.slice(0, 3).join('\n');
+    }
+
+    function sortPoems(list, sort) {
+      return [...list].sort((a, b) =>
+        sort === 'title' ? String(a.title || '').localeCompare(String(b.title || ''), 'ru')
+        : sort === 'oldest' ? created(a) - created(b)
+        : sort === 'updated' ? (b.updatedAt || 0) - (a.updatedAt || 0)
+        : created(b) - created(a));
+    }
+
+    /* ---------- Тема и шрифт ---------- */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = theme === 'dark' ? '#0a0f1a' : '#f3eee4';
+      document.querySelectorAll('[data-theme-opt]').forEach(b => b.classList.toggle('on', b.dataset.themeOpt === theme));
+    }
+    function applyPoemFont(font) {
+      document.documentElement.dataset.poemFont = font;
+      document.querySelectorAll('[data-font-opt]').forEach(b => b.classList.toggle('on', b.dataset.fontOpt === font));
+    }
+    $('fontOpts').addEventListener('click', e => {
+      const b = e.target.closest('[data-font-opt]');
+      if (b) { localStorage.setItem(STORAGE.poemFont, b.dataset.fontOpt); applyPoemFont(b.dataset.fontOpt); requestAnimationFrame(fitQuoteCard); }
+    });
+
+    /* ---------- Окна и кнопка «Назад» ---------- */
+    const layers = [], pushed = new Set();
+    const SHEETS = ['menuSheet', 'poemSheet', 'quoteSheet'];
+    let pendingPops = [];
+
+    function syncLayers() {
+      $('backdrop').classList.toggle('open', layers.some(id => SHEETS.includes(id)));
+      document.body.classList.toggle('locked', layers.length > 0);
+    }
+    function openLayer(id, focusId = null) {
+      if (!layers.includes(id)) {
+        const el = $(id);
+        el.classList.add('open');
+        el.setAttribute('aria-hidden', 'false');
+        layers.push(id);
+        syncLayers();
+        try { history.pushState({ layer: id }, ''); pushed.add(id); } catch (_) {}
+      }
+      if (focusId) setTimeout(() => $(focusId)?.focus({ preventScroll: true }), 120);
+    }
+    function hideLayer(id) {
+      const i = layers.indexOf(id);
+      if (i < 0) return;
+      layers.splice(i, 1);
+      const el = $(id);
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+      syncLayers();
+    }
+    function canClose(id) {
+      return !(id === 'editor' && editDirty() && !confirm('Есть несохранённые изменения. Закрыть без сохранения?'));
+    }
+    // Закрывает окна без вопросов и затем выполняет then()
+    window.closeLayers = function(ids, then = null) {
+      const open = ids.filter(id => layers.includes(id));
+      const steps = open.filter(id => pushed.has(id)).length;
+      open.forEach(id => { hideLayer(id); pushed.delete(id); });
+      if (steps > 0) {
+        const token = { then, done: false };
+        pendingPops.push(token);
+        history.go(-steps);
+        setTimeout(() => {
+          if (token.done) return;
+          token.done = true;
+          pendingPops = pendingPops.filter(t => t !== token);
+          if (then) then();
+        }, 500);
+      } else if (then) then();
+    };
+    window.closeLayer = function(id) {
+      id = id || layers[layers.length - 1];
+      if (!id || !layers.includes(id) || !canClose(id)) return;
+      closeLayers([id]);
+    };
+    window.openSheet = id => openLayer(id);
+    window.addEventListener('popstate', () => {
+      if (pendingPops.length) {
+        const token = pendingPops.shift();
+        if (!token.done) { token.done = true; if (token.then) token.then(); }
+        return;
+      }
+      const top = layers[layers.length - 1];
+      if (!top) return;
+      if (!canClose(top)) { try { history.pushState({ layer: top }, ''); } catch (_) {} return; }
+      hideLayer(top);
+      pushed.delete(top);
+    });
+
+    /* ---------- Вкладки ---------- */
+    window.switchTab = function(name) {
+      currentTab = name;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+      document.querySelectorAll('.tab').forEach(t => {
+        const on = t.dataset.tab === name;
+        t.classList.toggle('on', on);
+        if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      });
+      $('fab').classList.toggle('hidden', !admin || name === 'search');
+      window.scrollTo(0, 0);
+      renderView(name);
+      if (name === 'search') setTimeout(() => $('searchInput').focus({ preventScroll: true }), 60);
+    };
+    $('tabbar').addEventListener('click', e => {
+      const t = e.target.closest('[data-tab]');
+      if (t) switchTab(t.dataset.tab);
+    });
+    window.openLibrary = function(sort, mode = 'poems') {
+      if (sort) libSort = sort;
+      libMode = mode;
+      switchTab('library');
+    };
+    window.setLibMode = mode => { libMode = mode; renderLibrary(); };
+
+    /* ---------- Отрисовка ---------- */
+    function poemRow(p, terms = []) {
+      const fav = favorites.has(p.id);
+      const meta = [p.date, categoryOf(p)].filter(Boolean).map(escapeHtml).join(' · ');
+      const title = p.title || 'Без названия';
+      return `<article class="poem-row" data-poem-id="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="Открыть: ${escapeHtml(title)}">
+        <div class="txt"><h3>${highlight(title, terms)}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}<p>${highlight(snippet(p.body, terms), terms)}</p></div>
+        <button class="icon-btn heart ${fav ? 'on' : ''}" data-favorite-id="${escapeHtml(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Убрать из избранного' : 'В избранное'}"><svg class="ic"><use href="#i-heart"/></svg></button>
+      </article>`;
+    }
+
+    function renderChips(hostId, active) {
+      const cats = categories(), host = $(hostId);
+      host.classList.toggle('hidden', !cats.length);
+      host.innerHTML = [`<button class="chip ${!active ? 'on' : ''}" data-cat="">Все</button>`]
+        .concat(cats.map(c => `<button class="chip ${c === active ? 'on' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`)).join('');
+    }
+
+    function renderHome() {
+      const n = poems.length;
+      const favN = poems.filter(p => favorites.has(p.id)).length;
+      $('homeCount').textContent = n.toLocaleString('ru-RU');
+      $('favLabel').textContent = favN ? countPoems(favN) : 'пока пусто';
+      $('recentLabel').textContent = n ? 'последние ' + countPoems(Math.min(12, n)) : 'пока пусто';
+      $('allLabel').textContent = countPoems(n);
+      renderRandom();
+      fitQuoteCard();
+    }
+
+    function renderRandom() {
+      const slot = $('randomSlot');
+      if (!poems.length) {
+        slot.innerHTML = `<div class="empty">Здесь появятся ваши стихи.${admin ? '<br><button class="btn" onclick="openEditor()">Записать первое</button>' : ''}</div>`;
+        return;
+      }
+      let p = poems.find(x => x.id === randomId);
+      if (!p) { p = poems[Math.floor(Math.random() * poems.length)]; randomId = p.id; }
+      slot.innerHTML = `<div class="random-card" data-poem-id="${escapeHtml(p.id)}" role="button" tabindex="0" aria-label="Открыть: ${escapeHtml(p.title || 'Без названия')}">
+        <div class="art" ${artStyle(artForPoem(p.id))}></div>
+        <div class="random-body"><h3>${escapeHtml(p.title || 'Без названия')}</h3><p>${escapeHtml(snippet(p.body))}</p></div>
+        <button class="random-again" data-shuffle aria-label="Другое стихотворение"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      </div>`;
+    }
+
+    function renderFavorites() {
+      const list = sortPoems(poems.filter(p => favorites.has(p.id)), 'newest');
+      $('favList').innerHTML = list.length ? list.map(p => poemRow(p)).join('')
+        : '<div class="empty" style="margin:20px 0">Избранного пока нет.<br>Нажмите ♡ у стихотворения, чтобы оно появилось здесь.</div>';
+    }
+
+    function renderSearch() {
+      const raw = $('searchInput').value.trim();
+      const terms = raw.split(/\s+/).filter(Boolean);
+      const q = terms.map(normalizeSearch).filter(Boolean);
+      if (searchCategory && !categories().includes(searchCategory)) searchCategory = '';
+      renderChips('searchChips', searchCategory);
+      if (!q.length && !searchCategory) {
+        $('searchMeta').textContent = '';
+        $('searchList').innerHTML = poems.length
+          ? '<div class="empty" style="margin:10px 0">Ищите по названию, строкам и категориям.</div>'
+          : '<div class="empty" style="margin:10px 0">Стихов пока нет — искать не среди чего.</div>';
+        return;
+      }
+      const found = sortPoems(poems.filter(p => {
+        const hay = normalizeSearch([p.title, p.body, p.category].join('\n'));
+        return q.every(t => hay.includes(t)) && (!searchCategory || categoryOf(p) === searchCategory);
+      }), 'newest');
+      $('searchMeta').textContent = found.length ? 'Найдено: ' + countPoems(found.length) : '';
+      $('searchList').innerHTML = found.length ? found.map(p => poemRow(p, terms)).join('')
+        : '<div class="empty" style="margin:10px 0">Ничего не найдено.<br>Попробуйте другое слово.</div>';
+    }
+
+    function renderLibrary() {
+      $('segPoems').classList.toggle('on', libMode === 'poems');
+      $('segQuotes').classList.toggle('on', libMode === 'quotes');
+      $('segPoems').setAttribute('aria-selected', String(libMode === 'poems'));
+      $('segQuotes').setAttribute('aria-selected', String(libMode === 'quotes'));
+      $('libPoems').classList.toggle('hidden', libMode !== 'poems');
+      $('libQuotes').classList.toggle('hidden', libMode !== 'quotes');
+      if (libMode === 'quotes') { renderQuoteLibrary(); return; }
+      if (libCategory && !categories().includes(libCategory)) libCategory = '';
+      renderChips('libChips', libCategory);
+      $('libSort').value = libSort;
+      const list = sortPoems(poems.filter(p => !libCategory || categoryOf(p) === libCategory), libSort);
+      $('libCount').textContent = countPoems(list.length);
+      $('libList').innerHTML = list.length ? list.map(p => poemRow(p)).join('')
+        : `<div class="empty" style="margin:10px 0">${poems.length ? 'В этой категории пока нет стихов.' : 'Библиотека пуста.<br>Нажмите «+», чтобы записать первое стихотворение.'}</div>`;
+    }
+
+    function renderQuoteLibrary() {
+      $('quoteList').innerHTML = quotes.length ? quotes.map(q => {
+        const id = escapeHtml(q.id);
+        return `<div class="quote-item"><p>«${escapeHtml(q.text)}»</p><div class="acts">
+          <button data-q-edit="${id}">Изменить</button>
+          <button data-q-show="${id}">Показать на главной</button>
+          <button data-q-fav="${id}">${quoteFavorites.has(q.id) ? '♥ В избранном' : '♡ В избранное'}</button>
+          <button data-q-del="${id}">Удалить</button></div></div>`;
+      }).join('') : '<div class="empty" style="margin:16px 0">Цитат пока нет.<br>Добавьте мысль, которая будет встречать вас на главной.</div>';
+    }
+
+    function renderCategorySuggestions() {
+      const all = [...new Set([...categories(), ...DEFAULT_CATEGORIES])];
+      $('categorySuggestions').innerHTML = all.map(c => `<option value="${escapeHtml(c)}">`).join('');
+    }
+
+    function renderView(name) {
+      if (name === 'home') renderHome();
+      else if (name === 'favorites') renderFavorites();
+      else if (name === 'search') renderSearch();
+      else if (name === 'library') renderLibrary();
+    }
+    function renderAll() {
+      renderHome(); renderFavorites(); renderSearch(); renderLibrary();
+      renderCategorySuggestions();
+    }
+
+    $('searchInput').addEventListener('input', renderSearch);
+    $('libSort').addEventListener('change', e => { libSort = e.target.value; renderLibrary(); });
+    $('searchChips').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { searchCategory = c.dataset.cat; renderSearch(); } });
+    $('libChips').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { libCategory = c.dataset.cat; renderLibrary(); } });
+
+    document.addEventListener('click', e => {
+      const fav = e.target.closest('[data-favorite-id]');
+      if (fav) { e.stopPropagation(); toggleFavorite(fav.dataset.favoriteId); return; }
+      if (e.target.closest('[data-shuffle]')) { e.stopPropagation(); shuffleRandom(); return; }
+      const qe = e.target.closest('[data-q-edit]'); if (qe) { openQuoteEditor(qe.dataset.qEdit); return; }
+      const qs = e.target.closest('[data-q-show]'); if (qs) { showQuote(qs.dataset.qShow); return; }
+      const qf = e.target.closest('[data-q-fav]'); if (qf) { toggleQuoteFavoriteById(qf.dataset.qFav); return; }
+      const qd = e.target.closest('[data-q-del]'); if (qd) { deleteQuoteById(qd.dataset.qDel); return; }
+      const card = e.target.closest('[data-poem-id]');
+      if (card) openReader(card.dataset.poemId);
+    });
+
+    /* ---------- Цитаты на главной: бесконечный свиток ---------- */
+    const QUOTE_INTERVAL = 5000;             // смена каждые 5 секунд
+    const RAIL_MAX_MARKS = 8, RAIL_BAR_H = 96;
+    const qTrack = $('quoteTrack'), qRail = $('quoteRail'), quoteCard = $('quoteCard');
+    let qPos = 0, qH = 172, qBusy = false, qPaused = false, qFinishTimer = null;
+
+    function quoteSlide(q, i = 0, n = 1) {
+      const art = `<div class="qart" ${artStyle(artForQuote(i, n))}></div>`;
+      if (!q) return `<div class="qslide">${art}<div class="qwrap"><div class="quote-text">Твои мысли заслуживают собственной страницы.</div>${admin ? '<small class="qhint">Нажмите, чтобы добавить свою цитату</small>' : ''}</div></div>`;
+      return `<div class="qslide">${art}<div class="qwrap"><div class="quote-text">${escapeHtml(q.text)}</div>${q.author ? `<small class="qhint">${escapeHtml(q.author)}</small>` : ''}</div></div>`;
+    }
+
+    function quoteLabel() {
+      const n = quotes.length;
+      quoteCard.setAttribute('aria-label', n > 1 ? `Цитата ${quoteIndex + 1} из ${n}. Нажмите, чтобы показать следующую` : 'Цитата');
+    }
+
+    // Копия первой цитаты в конце ленты: после последней свиток едет дальше вверх,
+    // а затем незаметно встаёт на настоящую первую — без отката назад.
+    function renderQuotes() {
+      const n = quotes.length;
+      quoteIndex = n ? ((quoteIndex % n) + n) % n : 0;
+      qTrack.innerHTML = n ? [...quotes, ...(n > 1 ? [quotes[0]] : [])].map((q, i) => quoteSlide(q, i % n, n)).join('') : quoteSlide(null);
+      clearTimeout(qFinishTimer);
+      qBusy = false;
+      qPos = quoteIndex;
+      if (n > 1 && n <= RAIL_MAX_MARKS) { qRail.className = 'qrail'; qRail.innerHTML = quotes.map(() => '<b></b>').join(''); }
+      else if (n > RAIL_MAX_MARKS) { qRail.className = 'qrail bar'; qRail.innerHTML = '<i></i>'; }
+      else { qRail.className = 'qrail hidden'; qRail.innerHTML = ''; }
+      quoteLabel();
+      fitQuoteCard();
+      updateRail();
+    }
+    function showQuoteText() { renderQuotes(); renderRandom(); }
+
+    // Высота карточки — по самой длинной цитате (но не больше половины экрана)
+    function fitQuoteCard() {
+      if (!quoteCard.offsetParent) return; // главная скрыта — подгоним при открытии
+      const wraps = [...qTrack.querySelectorAll('.qwrap')];
+      const content = Math.max(0, ...wraps.map(w => w.scrollHeight));
+      qH = Math.round(Math.min(Math.max(172, content + 48), window.innerHeight * 0.5));
+      quoteCard.style.setProperty('--qh', qH + 'px');
+      wraps.forEach(w => w.parentElement.classList.toggle('long', w.scrollHeight > qH - 44));
+      setQuotePos(qPos, false);
+    }
+
+    function setQuotePos(k, animate) {
+      qTrack.style.transition = animate ? 'transform 1s cubic-bezier(.65,0,.35,1)' : 'none';
+      qTrack.style.transform = `translate3d(0,${-k * qH}px,0)`;
+    }
+
+    function updateRail() {
+      const n = quotes.length;
+      if (n > 1 && n <= RAIL_MAX_MARKS) {
+        [...qRail.children].forEach((b, j) => b.classList.toggle('on', j === quoteIndex));
+      } else if (n > RAIL_MAX_MARKS && qRail.firstElementChild) {
+        const th = Math.max(10, RAIL_BAR_H / n), thumb = qRail.firstElementChild;
+        thumb.style.height = th + 'px';
+        thumb.style.top = (quoteIndex * (RAIL_BAR_H - th) / (n - 1)) + 'px';
+      }
+    }
+
+    function finishQuoteStep() {
+      clearTimeout(qFinishTimer);
+      qBusy = false;
+      const n = quotes.length;
+      if (n > 1 && qPos >= n) { qPos -= n; setQuotePos(qPos, false); }
+    }
+    qTrack.addEventListener('transitionend', e => { if (e.target === qTrack) finishQuoteStep(); });
+
+    function stepQuote(delta) {
+      const n = quotes.length;
+      if (n < 2 || qBusy) return;
+      if (delta < 0 && qPos === 0) { qPos = n; setQuotePos(qPos, false); void qTrack.offsetHeight; }
+      qPos += delta;
+      quoteIndex = ((qPos % n) + n) % n;
+      updateRail();
+      quoteLabel();
+      if (reducedMotion()) { setQuotePos(qPos, false); finishQuoteStep(); return; }
+      qBusy = true;
+      setQuotePos(qPos, true);
+      qFinishTimer = setTimeout(finishQuoteStep, 1150); // на случай, если анимация не завершилась
+    }
+
+    function startQuoteTimer() {
+      clearInterval(quoteTimer);
+      quoteTimer = null;
+      if (quotes.length < 2) return;
+      quoteTimer = setInterval(() => {
+        if (!document.hidden && !qPaused && currentTab === 'home' && !layers.length) stepQuote(1);
+      }, QUOTE_INTERVAL);
+    }
+
+    // Пальцем: вверх/влево — следующая, вниз/вправо — предыдущая. Пока палец на цитате — пауза.
+    let qTouch = null, qSwiped = 0, qWheel = 0;
+    quoteCard.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      qTouch = { x: t.clientX, y: t.clientY };
+      qPaused = true;
+    }, { passive: true });
+    quoteCard.addEventListener('touchend', e => {
+      qPaused = false;
+      if (!qTouch) return;
+      const t = e.changedTouches[0], dx = t.clientX - qTouch.x, dy = t.clientY - qTouch.y;
+      qTouch = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 35) {
+        qSwiped = Date.now();
+        const v = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+        stepQuote(v < 0 ? 1 : -1);
+      }
+      startQuoteTimer();
+    }, { passive: true });
+    quoteCard.addEventListener('touchcancel', () => { qTouch = null; qPaused = false; }, { passive: true });
+    quoteCard.addEventListener('wheel', e => {
+      if (quotes.length < 2 || Math.abs(e.deltaY) < 4) return;
+      e.preventDefault();
+      if (Date.now() - qWheel < 900) return;
+      qWheel = Date.now();
+      stepQuote(e.deltaY > 0 ? 1 : -1);
+      startQuoteTimer();
+    }, { passive: false });
+    quoteCard.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') qPaused = true; });
+    quoteCard.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') qPaused = false; });
+    quoteCard.addEventListener('click', () => {
+      if (Date.now() - qSwiped < 500) return;
+      if (!quotes.length) { if (admin) openQuoteEditor(); return; }
+      stepQuote(1);
+      startQuoteTimer();
+    });
+    quoteCard.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); quoteCard.click(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); stepQuote(1); startQuoteTimer(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); stepQuote(-1); startQuoteTimer(); }
+    });
+    window.addEventListener('resize', fitQuoteCard);
+    document.fonts?.ready?.then(fitQuoteCard);
+
+    /* ---------- Чтение ---------- */
+    function fillReader(p) {
+      $('rTitle').textContent = p.title || 'Без названия';
+      $('rMeta').textContent = categoryOf(p);
+      $('rMeta').classList.toggle('hidden', !categoryOf(p));
+      $('rBody').textContent = p.body || '';
+      $('rBody').style.fontSize = readerFontSize ? readerFontSize + 'px' : '';
+      $('rFoot').textContent = [p.date, poemStats(p.body)].filter(Boolean).join(' · ');
+      $('rEdit').classList.toggle('hidden', !admin);
+      $('psEdit').classList.toggle('hidden', !admin);
+      $('psDelete').classList.toggle('hidden', !admin);
+      updateReaderFav();
+    }
+    function updateReaderFav() {
+      const on = favorites.has(currentId);
+      $('rFav').classList.toggle('on', on);
+      $('rFav').setAttribute('aria-pressed', String(on));
+      $('rFav').setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
+    }
+    window.openReader = function(id) {
+      const p = poems.find(x => x.id === id);
+      if (!p) return;
+      currentId = id;
+      fillReader(p);
+      $('reader').scrollTop = 0;
+      openLayer('reader');
+    };
+    window.editCurrent = () => { if (admin && currentId) openEditor(currentId); };
+    window.toggleCurrentFavorite = () => { if (currentId) toggleFavorite(currentId); };
+    window.changeReaderSize = function(delta) {
+      const current = readerFontSize || parseFloat(getComputedStyle($('rBody')).fontSize) || 19;
+      readerFontSize = Math.max(15, Math.min(36, Math.round(current) + delta * 2));
+      $('rBody').style.fontSize = readerFontSize + 'px';
+      localStorage.setItem(STORAGE.readerSize, String(readerFontSize));
+    };
+    window.shareCurrent = async function() {
+      const p = poems.find(x => x.id === currentId);
+      if (!p) return;
+      const text = `${p.title || 'Без названия'}\n\n${p.body}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: p.title || 'Стихотворение', text }); } catch (_) {}
+        return;
+      }
+      try { await navigator.clipboard.writeText(text); toast('Текст скопирован'); }
+      catch (_) { alert('Не удалось скопировать текст.'); }
+    };
+    window.randomPoem = function() {
+      if (!poems.length) return toast('Пока нет ни одного стиха');
+      const pool = poems.length > 1 ? poems.filter(p => p.id !== currentId) : poems;
+      openReader(pool[Math.floor(Math.random() * pool.length)].id);
+    };
+    function shuffleRandom() {
+      if (poems.length < 2) return;
+      const curArt = artForPoem(randomId);
+      let pool = poems.filter(p => p.id !== randomId && artForPoem(p.id) !== curArt);
+      if (!pool.length) pool = poems.filter(p => p.id !== randomId);
+      randomId = pool[Math.floor(Math.random() * pool.length)].id;
+      renderRandom();
+    }
+
+    window.toggleFavorite = function(id) {
+      if (!id) return;
+      if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+      saveFavorites();
+      renderView(currentTab);
+      if (currentTab !== 'home') renderHome();
+      if (layers.includes('reader')) updateReaderFav();
+    };
+
+    /* ---------- Редактор ---------- */
+    const pad = n => String(n).padStart(2, '0');
+    function isoFromRu(s) {
+      const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      return m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : '';
+    }
+    const ruFromIso = v => { const [y, m, d] = v.split('-'); return `${d}.${m}.${y}`; };
+    const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+    const editState = () => JSON.stringify([$('titleInput').value, $('categoryInput').value, $('bodyInput').value, $('dateInput').value, $('favInput').checked]);
+    const editDirty = () => layers.includes('editor') && editState() !== editSnapshot;
+
+    function updateCounters() {
+      $('titleCount').textContent = `${$('titleInput').value.length}/180`;
+      const body = $('bodyInput').value;
+      $('bodyCount').textContent = body.trim() ? `${poemStats(body)} · ${body.length} ${plural(body.length, ['знак', 'знака', 'знаков'])}` : '';
+    }
+    $('titleInput').addEventListener('input', updateCounters);
+    $('bodyInput').addEventListener('input', updateCounters);
+
+    window.openEditor = function(id = null) {
+      if (!admin) return;
+      const p = id ? poems.find(x => x.id === id) : null;
+      $('poemId').value = p?.id || '';
+      $('titleInput').value = p?.title === 'Без названия' ? '' : (p?.title || '');
+      $('categoryInput').value = p?.category || '';
+      $('bodyInput').value = p?.body || '';
+      editInitialDate = p ? isoFromRu(p.date) : todayIso();
+      $('dateInput').value = editInitialDate;
+      $('favInput').checked = p ? favorites.has(p.id) : false;
+      $('edTitle').textContent = p ? 'Редактировать' : 'Новое стихотворение';
+      $('deleteBtn').classList.toggle('hidden', !p);
+      updateCounters();
+      $('editor').scrollTop = 0;
+      editSnapshot = editState();
+      openLayer('editor', p ? null : 'titleInput');
+    };
+
+    window.save = function() {
+      if (!admin) return;
+      const body = $('bodyInput').value.replace(/\s+$/, '').replace(/^\s*\n/, '');
+      if (!body.trim()) { toast('Введите текст стихотворения'); $('bodyInput').focus(); return; }
+      const id = $('poemId').value || crypto.randomUUID();
+      const previous = poems.find(p => p.id === id);
+      const dv = $('dateInput').value;
+      const date = dv ? (dv === editInitialDate && previous?.date ? previous.date : ruFromIso(dv)) : (previous?.date || '');
+      const now = Date.now();
+      const poem = {
+        id,
+        title: $('titleInput').value.trim() || 'Без названия',
+        body,
+        category: $('categoryInput').value.trim(),
+        date,
+        createdAt: previous?.createdAt || previous?.updatedAt || now,
+        updatedAt: now
+      };
+      const backup = poems;
+      poems = previous ? poems.map(p => p.id === id ? poem : p) : [...poems, poem];
+      if (!savePoems()) { poems = backup; return; }
+      if ($('favInput').checked) favorites.add(id); else favorites.delete(id);
+      saveFavorites();
+      closeLayers(['editor']);
+      if (layers.includes('reader') && currentId === id) fillReader(poem);
+      renderAll();
+      toast(previous ? 'Изменения сохранены' : 'Стих сохранён');
+    };
+
+    function deletePoemById(id) {
+      poems = poems.filter(p => p.id !== id);
+      favorites.delete(id);
+      if (randomId === id) randomId = null;
+      savePoems();
+      saveFavorites();
+      renderAll();
+      toast('Стих удалён');
+    }
+    window.removePoem = function() {
+      const id = $('poemId').value;
+      if (!admin || !id || !confirm('Удалить это стихотворение?')) return;
+      deletePoemById(id);
+      closeLayers(['editor', 'reader']);
+    };
+    window.deleteFromReader = function() {
+      if (!admin || !currentId || !confirm('Удалить это стихотворение?')) return;
+      deletePoemById(currentId);
+      closeLayers(['poemSheet', 'reader']);
+    };
+
+    /* ---------- Цитаты: редактирование ---------- */
+    window.openQuoteEditor = function(id = null) {
+      const q = id ? quotes.find(x => x.id === id) : null;
+      $('quoteId').value = q?.id || '';
+      $('quoteInput').value = q?.text || '';
+      $('quoteSheetTitle').textContent = q ? 'Редактировать цитату' : 'Новая цитата';
+      $('deleteQuoteBtn').classList.toggle('hidden', !q);
+      openLayer('quoteSheet', 'quoteInput');
+    };
+    window.saveQuote = function() {
+      const text = $('quoteInput').value.trim();
+      if (!text) { toast('Напишите текст цитаты'); return; }
+      const id = $('quoteId').value || crypto.randomUUID();
+      const previous = quotes.find(q => q.id === id);
+      const quote = { id, text: text.slice(0, 1200), author: previous?.author || '', createdAt: previous?.createdAt || Date.now(), updatedAt: Date.now() };
+      quotes = previous ? quotes.map(q => q.id === id ? quote : q) : [...quotes, quote];
+      if (!saveQuotes()) return;
+      if (!previous) quoteIndex = quotes.length - 1;
+      closeLayers(['quoteSheet']);
+      showQuoteText(false);
+      startQuoteTimer();
+      renderQuoteLibrary();
+      toast('Цитата сохранена');
+    };
+    function removeQuote(id) {
+      quotes = quotes.filter(q => q.id !== id);
+      quoteFavorites.delete(id);
+      saveQuotes();
+      saveQuoteFavorites();
+      showQuoteText(false);
+      startQuoteTimer();
+      renderQuoteLibrary();
+      toast('Цитата удалена');
+    }
+    window.deleteQuote = function() {
+      const id = $('quoteId').value;
+      if (!id || !confirm('Удалить эту цитату?')) return;
+      removeQuote(id);
+      closeLayers(['quoteSheet']);
+    };
+    window.deleteQuoteById = id => { if (id && confirm('Удалить эту цитату?')) removeQuote(id); };
+    window.showQuote = function(id) {
+      const i = quotes.findIndex(q => q.id === id);
+      if (i < 0) return;
+      quoteIndex = i;
+      switchTab('home');
+      showQuoteText(false);
+      startQuoteTimer();
+    };
+    window.toggleQuoteFavoriteById = function(id) {
+      if (quoteFavorites.has(id)) quoteFavorites.delete(id); else quoteFavorites.add(id);
+      saveQuoteFavorites();
+      renderQuoteLibrary();
+    };
+
+    /* ---------- Резервные копии ---------- */
+    function refreshBackupInfo() {
+      const last = localStorage.getItem(STORAGE.lastBackup);
+      $('backupInfo').textContent = last
+        ? 'Последняя резервная копия: ' + new Date(last).toLocaleDateString('ru-RU')
+        : 'Резервная копия ещё не создавалась.';
+    }
+
+    window.exportBackup = function() {
+      if (!admin) return;
+      try {
+        const backup = {
+          format: 'moja-poeziya-backup',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          poems: poems.map(({ id, title, body, date, category, createdAt, updatedAt }) => ({ id, title, body, date, category: category || '', createdAt: createdAt || 0, updatedAt: updatedAt || 0 })),
+          quotes: quotes.map(({ id, text, author, createdAt, updatedAt }) => ({ id, text, author: author || '', createdAt: createdAt || 0, updatedAt: updatedAt || 0 })),
+          favorites: [...favorites],
+          quoteFavorites: [...quoteFavorites]
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'moja-poeziya-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        localStorage.setItem(STORAGE.lastBackup, new Date().toISOString());
+        refreshBackupInfo();
+        toast('Резервная копия сохранена');
+      } catch (e) {
+        alert('Не удалось создать резервную копию: ' + e.message);
+      }
+    };
+
+    window.importBackup = async function(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !admin) return;
+      if (file.size > 10 * 1024 * 1024) return alert('Файл слишком большой (максимум 10 МБ).');
+      let data;
+      try { data = JSON.parse(await file.text()); }
+      catch { return alert('Файл не является корректным JSON.'); }
+      if (data?.format !== 'moja-poeziya-backup' || !Array.isArray(data.poems)) {
+        return alert('Неподходящий файл резервной копии. Выберите JSON, созданный этим приложением.');
+      }
+      const valid = data.poems.filter(p => p && typeof p.id === 'string' && p.id.length > 0 && typeof p.body === 'string');
+      if (!valid.length) return alert('В резервной копии нет корректных стихов.');
+      if (!confirm(`Восстановить ${countPoems(valid.length)}? Стихи с совпадающими ID будут перезаписаны.`)) return;
+
+      const byId = new Map(poems.map(p => [p.id, p]));
+      valid.forEach(p => byId.set(p.id, {
+        id: p.id,
+        title: String(p.title || 'Без названия').slice(0, 180),
+        body: p.body,
+        category: String(p.category || '').slice(0, 60),
+        date: String(p.date || ''),
+        createdAt: Number(p.createdAt) || Number(p.updatedAt) || Date.now(),
+        updatedAt: Number(p.updatedAt) || Date.now()
+      }));
+      poems = [...byId.values()];
+
+      if (Array.isArray(data.quotes)) {
+        const quoteMap = new Map(quotes.map(q => [q.id, q]));
+        data.quotes.filter(q => q && typeof q.id === 'string' && typeof q.text === 'string')
+          .forEach(q => quoteMap.set(q.id, { id: q.id, text: String(q.text).slice(0, 1200), author: String(q.author || ''), createdAt: Number(q.createdAt) || Date.now(), updatedAt: Number(q.updatedAt) || Date.now() }));
+        quotes = [...quoteMap.values()];
+      }
+      if (Array.isArray(data.favorites)) data.favorites.forEach(f => favorites.add(String(f)));
+      if (Array.isArray(data.quoteFavorites)) data.quoteFavorites.forEach(f => quoteFavorites.add(String(f)));
+
+      savePoems(); saveQuotes(); saveFavorites(); saveQuoteFavorites();
+      renderAll();
+      showQuoteText(false);
+      startQuoteTimer();
+      toast('Восстановлено: ' + countPoems(valid.length));
+    };
+
+    window.importLocal = function() {
+      if (!admin) return;
+      let local;
+      try { local = JSON.parse(localStorage.getItem('my_poems') || '[]'); }
+      catch { return alert('Ошибка чтения старых стихов.'); }
+      if (!Array.isArray(local) || !local.length) return alert('На этом устройстве нет стихов из старой версии.');
+      if (!confirm(`Перенести ${countPoems(local.length)} из старой версии?`)) return;
+      let count = 0;
+      const byId = new Map(poems.map(p => [p.id, p]));
+      for (const p of local) {
+        if (!p || typeof p.body !== 'string') continue;
+        const id = 'legacy-' + String(p.id ?? crypto.randomUUID()).replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (byId.has(id)) continue;
+        const now = Date.now();
+        byId.set(id, { id, title: String(p.title || 'Без названия'), body: p.body, category: String(p.category || ''), date: String(p.date || ''), createdAt: now, updatedAt: now });
+        count++;
+      }
+      poems = [...byId.values()];
+      savePoems();
+      renderAll();
+      alert(count ? `Перенесено: ${countPoems(count)}.` : 'Все старые стихи уже были перенесены раньше.');
+    };
+
+    async function protectStorage() {
+      let persisted = false;
+      try {
+        if (navigator.storage?.persist) persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+      } catch (_) {}
+      const last = localStorage.getItem(STORAGE.lastBackup);
+      const stale = poems.length && (!last || Date.now() - Date.parse(last) > 30 * 864e5);
+      status('Данные хранятся только на этом устройстве' +
+        (persisted ? ' и защищены от автоочистки браузера.' : '.') +
+        (stale ? ' Советуем сохранить резервную копию.' : ''));
+      if (stale && admin) setTimeout(() => toast('Давно не было резервной копии — Меню → Сохранить'), 2500);
+    }
+
+    /* ---------- Заставка ---------- */
+    window.closeSplash = function() {
+      const s = $('splash');
+      s.classList.add('gone');
+      try { sessionStorage.setItem('moja-poeziya-splash', '1'); } catch (_) {}
+      setTimeout(() => s.classList.add('hidden'), 600);
+    };
+
+    /* ---------- Клавиатура ---------- */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!$('splash').classList.contains('hidden')) { closeSplash(); return; }
+        if (layers.length) { e.preventDefault(); closeLayer(); }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const top = layers[layers.length - 1];
+        if (top === 'editor') { e.preventDefault(); save(); }
+        else if (top === 'quoteSheet') { e.preventDefault(); saveQuote(); }
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-poem-id]')) {
+        e.preventDefault();
+        openReader(e.target.dataset.poemId);
+      }
+    });
+
+    /* ---------- Запуск ---------- */
+    applyTheme('dark'); // приложение всегда в тёмном оформлении
+    applyPoemFont(localStorage.getItem(STORAGE.poemFont) || 'book');
+    loadLocalData();
+    $('adminPanel').classList.toggle('hidden', !admin);
+    $('fab').classList.toggle('hidden', !admin);
+    renderAll();
+    showQuoteText(false);
+    startQuoteTimer();
+    refreshBackupInfo();
+    protectStorage();
+
+    const params = new URLSearchParams(location.search);
+    let seenSplash = false;
+    try { seenSplash = sessionStorage.getItem('moja-poeziya-splash') === '1'; } catch (_) {}
+    if (params.get('action') === 'new' && admin) {
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      openEditor();
+    } else if (!seenSplash) {
+      $('splash').classList.remove('hidden');
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.error('Service Worker:', err)));
+    }
+  </script>
+</body>
+</html>
